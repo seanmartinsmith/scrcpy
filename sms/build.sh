@@ -16,10 +16,12 @@ export PATH="$JAVA_HOME/bin:/opt/homebrew/bin:$PATH"
 export ANDROID_PLATFORM="${ANDROID_PLATFORM:-37.2}"
 export ANDROID_BUILD_TOOLS="${ANDROID_BUILD_TOOLS:-34.0.0}"
 
+# Upstream's script runs realpath on BUILD_DIR, which macOS refuses for a path that doesn't exist yet.
+mkdir -p build-server
 BUILD_DIR=build-server bash server/build_without_gradle.sh
 
 rm -rf build-sms
 meson setup build-sms --buildtype=release --strip -Db_lto=true \
-    -Dcompile_server=false -Dprebuilt_server=build-server/scrcpy-server
+    -Dprebuilt_server=build-server/scrcpy-server   # meson copies this jar instead of running Gradle
 ninja -C build-sms
 echo "built build-sms/app/scrcpy $(build-sms/app/scrcpy --version | head -1)"
